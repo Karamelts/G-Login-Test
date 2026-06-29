@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>安全登录测试</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <h1>安全登录测试</h1>
+  <p>当前页面源码中没有暴露任何允许的邮箱地址。</p>
+  <button id="loginBtn">登录 Google 并写入数据</button>
+  <pre id="result"></pre>
+
+  <script>
+    const CLIENT_ID = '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.apps.googleusercontent.com'; // ← 替换
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxTiK-CGZpuLl5Ji7G1j1zzBl0rA1ya4FvFaG8aYyhuHG6KRTH_oq6twdkizvsg90w/exec'; // ← 替换
+
+    function handleCredentialResponse(response) {
+      const idToken = response.credential;
+      // 发送 token 和一些测试数据到 GAS
+      const form = new FormData();
+      form.append('token', idToken);
+      form.append('data', 'Hello from GitHub Pages');
+
+      fetch(GAS_URL, { method: 'POST', body: form })
+        .then(res => res.json())
+        .then(json => {
+          document.getElementById('result').textContent = JSON.stringify(json, null, 2);
+        })
+        .catch(err => {
+          document.getElementById('result').textContent = '网络错误: ' + err;
+        });
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: handleCredentialResponse
+      });
+      // 弹出 One Tap 登录提示（如果没有，会显示按钮）
+      google.accounts.id.prompt();
+    });
+  </script>
+</body>
+</html>
